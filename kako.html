@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>過去問モード｜パソコン利用技術検定2級 筆記</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;background:#eef2f7;color:#1e293b;overflow-x:hidden}
+header{position:sticky;top:0;z-index:20;background:#1e3a8a;color:#fff;padding:8px 10px}
+header a{color:#fff;text-decoration:none;font-weight:bold}
+.bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+select,button{font:inherit;font-size:15px;border-radius:8px;border:1px solid #cbd5e1;padding:6px 10px;background:#fff;color:#1e293b}
+button{cursor:pointer}
+.b1{background:#f59e0b;border-color:#f59e0b;color:#111;font-weight:bold}
+.b2{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:bold}
+#tm{margin-left:auto;font-variant-numeric:tabular-nums;font-size:14px}
+main{max-width:860px;margin:0 auto;padding:10px}
+.top{background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px;line-height:1.7;font-size:15px}
+.top h1{font-size:18px;margin:0 0 4px}
+.hist{font-size:13px;color:#475569}
+#pg img{width:100%;display:block;background:#fff;margin-bottom:8px;border-radius:4px;box-shadow:0 1px 3px #0002}
+#pg .pn{font-size:12px;color:#64748b;margin:2px 0}
+/* 解答用紙 */
+#sh{position:fixed;inset:0;z-index:30;background:#eef2f7;overflow-y:auto;display:none}
+#sh.on{display:block}
+#sh .hd{position:sticky;top:0;background:#1e3a8a;color:#fff;padding:8px 10px;display:flex;gap:6px;align-items:center;z-index:2}
+#sh .hd b{flex:1}
+.q{background:#fff;border-radius:12px;padding:10px 12px;margin:10px auto;max-width:860px}
+.qh{display:flex;align-items:center;gap:8px;font-weight:bold;margin-bottom:6px}
+.qh .pt{font-weight:normal;color:#64748b;font-size:13px}
+.qh .go{margin-left:auto;font-size:13px;padding:3px 8px}
+.qh .sc{font-size:14px}
+.row{display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px dashed #e2e8f0;flex-wrap:wrap}
+.row .lb{width:34px;font-weight:bold;color:#334155}
+.ch{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+.ch button{min-width:36px;padding:5px 0;font-size:16px}
+.ch button.sel{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
+.row input{flex:1;min-width:150px;font:inherit;font-size:16px;padding:6px 8px;border:1px solid #94a3b8;border-radius:8px}
+.row .u{font-size:15px}
+.mk{width:100%;font-size:14px;padding-left:40px;display:none}
+.done .mk{display:block}
+.ok .mk{color:#15803d}.ng .mk{color:#dc2626}
+.ok .lb{color:#15803d}.ng .lb{color:#dc2626}
+.ng{background:#fef2f2}
+.done .ch button,.done input{pointer-events:none}
+.ch button.ans{outline:3px solid #16a34a;outline-offset:-3px}
+.self{font-size:12px;padding:2px 8px;margin-left:6px}
+#res{display:none;text-align:center;font-size:16px;line-height:1.8}
+#res .big{font-size:40px;font-weight:bold}
+.pass{color:#15803d}.fail{color:#dc2626}
+.only .q.allok{display:none}
+.foot{max-width:860px;margin:10px auto 40px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.fab{position:fixed;right:12px;bottom:14px;z-index:25;box-shadow:0 3px 10px #0004;font-size:16px;padding:12px 16px;border-radius:30px}
+</style></head><body>
+<header><a href="index.html">◀ パソコン利用技術検定2級</a>
+<div class="bar"><select id="ex"></select><button id="st" class="b2">はじめから解く</button><span id="tm"></span></div></header>
+<main>
+<div class="top" id="top"><h1>過去問モード（筆記）</h1>
+本番と同じ問題用紙で解いて、解答用紙に答えを入れ、「採点」で100点満点の点数が出ます。<br>
+・配点は本番と同じ（表計算の式は各3点、計算・絶対パスなどは5点、ほかは各1点）。<b>70点以上が合格の目安</b>です。<br>
+・入れた答えはこの端末に自動で保存されるので、途中でやめても続きから解けます。
+<div class="hist" id="hist"></div></div>
+<div id="pg"></div>
+</main>
+<button class="fab b1" id="open">解答用紙 ✎</button>
+<div id="sh"><div class="hd"><b id="shT">解答用紙</b><button id="close">問題を見る</button></div>
+<div class="q" id="res"></div>
+<div id="qs"></div>
+<div class="foot"><button class="b1" id="mark" style="font-size:18px;padding:10px 28px">採点する</button>
+<button id="only" style="display:none">まちがいだけ表示</button><button id="redo">答えを消してやり直す</button></div></div>
+<script>
+const D={"s":{"51":[{"t":"5","l":"1","a":["ア","カ","キ","ク","エ"]},{"t":"F","a":[["=SUM(D6:F6)"],["=AVERAGE(D7:F7)"],["=C8*G8"],["=RANK(I9,$I$5:$I$11,0)"],["=IF(E10<F10,\"*\",\"\")"]]},{"t":"5","l":"1","a":["カ","ウ","キ","ア","ク"]},{"t":"S","a":"ウ"},{"t":"5","l":"a","a":["ウ","ア","ク","オ","エ"]},{"t":"5","l":"a","a":["オ","カ","ウ","エ","ク"]},{"t":"5","l":"1","a":["○","×","×","○","×"]},{"t":"5","l":"1","a":["カ","イ","ク","キ","ウ"]},{"t":"5","l":"a","a":["オ","ア","キ","イ","ウ"]},{"t":"5","l":"1","a":["○","×","○","○","×"]},{"t":"5","l":"1","a":["エ","オ","カ","イ","キ"]},{"t":"C","a":"2.52","u":"MB"},{"t":"5","l":"1","a":["×","×","○","○","×"]},{"t":"5","l":"a","a":["イ","カ","ウ","ア","エ"]},{"t":"5","l":"a","a":["ウ","カ","ア","ク","イ"]},{"t":"5","l":"1","a":["○","×","○","×","○"]},{"t":"5","l":"a","a":["キ","イ","カ","ウ","ア"]},{"t":"5","l":"1","a":["×","○","○","○","×"]}],"50":[{"t":"5","l":"1","a":["×","○","×","○","○"]},{"t":"F","a":[["=SUM(B6:F6)"],["=SUM(B5:B11)"],["=AVERAGE(C5:C11)"],["=MIN(D5:D11)"],["=MAX(E5:E11)"]]},{"t":"5","l":"1","a":["オ","カ","エ","キ","ク"]},{"t":"5","l":"1","a":["エ","ア","ケ","オ","カ"]},{"t":"5","l":"1","a":["カ","ク","オ","エ","ウ"]},{"t":"5","l":"1","a":["○","×","○","×","○"]},{"t":"5","l":"1","a":["オ","ア","イ","キ","ク"]},{"t":"5","l":"a","a":["ク","キ","イ","エ","ア"]},{"t":"5","l":"a","a":["ク","ア","カ","キ","ウ"]},{"t":"5","l":"1","a":["カ","キ","エ","イ","オ"]},{"t":"5","l":"1","a":["×","○","×","×","○"]},{"t":"C","a":"25.4","u":"cm"},{"t":"5","l":"1","a":["×","×","○","×","○"]},{"t":"5","l":"1","a":["オ","キ","ア","イ","ク"]},{"t":"5","l":"1","a":["×","○","×","○","○"]},{"t":"5","l":"1","a":["キ","ア","ウ","カ","ク"]},{"t":"5","l":"a","a":["イ","オ","エ","ウ","キ"]},{"t":"5","l":"a","a":["ア","イ","カ","ウ","エ"]}],"49":[{"t":"5","l":"1","a":["イ","ア","オ","ク","ウ"]},{"t":"F","a":[["=AVERAGE(B4:M4)"],["=MAX(E4:E8)"],["=MIN(F4:F8)"],["=N8-N4"],["=AVERAGE(B4:M8)","=AVERAGE(N4:N8)"]]},{"t":"5","l":"1","a":["ア","キ","ウ","ケ","カ"]},{"t":"5","l":"1","a":["イ","カ","ア","ウ","オ"]},{"t":"5","l":"1","a":["ア","ウ","キ","エ","ク"]},{"t":"5","l":"a","a":["ア","カ","ク","オ","キ"]},{"t":"5","l":"a","a":["ク","キ","オ","ア","カ"]},{"t":"5","l":"1","a":["○","×","○","○","×"]},{"t":"5","l":"a","a":["オ","ウ","キ","ク","カ"]},{"t":"5","l":"1","a":["×","○","×","○","○"]},{"t":"5","l":"1","a":["エ","ク","キ","オ","ウ"]},{"t":"C","a":"1.44","u":"MB"},{"t":"5","l":"1","a":["ア","オ","ウ","エ","キ"]},{"t":"5","l":"1","a":["キ","ア","ウ","イ","カ"]},{"t":"5","l":"1","a":["○","×","○","○","×"]},{"t":"5","l":"a","a":["ア","ク","キ","イ","ウ"]},{"t":"5","l":"a","a":["イ","ク","オ","カ","キ"]},{"t":"5","l":"1","a":["○","○","×","○","○"]}],"48":[{"t":"5","l":"a","a":["ウ","ア","カ","ク","エ"]},{"t":"F","a":[["=SUM(D6:F6)"],["=C7*G7"],["=AVERAGE(D6:D11)"],["=MAX(E6:E11)"],["=MIN(F6:F11)"]]},{"t":"5","l":"1","a":["キ","ク","ケ","イ","エ"]},{"t":"5","l":"1","a":["ア","イ","キ","カ","ケ"]},{"t":"5","l":"1","a":["ウ","カ","エ","ク","オ"]},{"t":"5","l":"a","a":["エ","ウ","イ","キ","ア"]},{"t":"5","l":"1","a":["カ","イ","オ","キ","エ"]},{"t":"5","l":"1","a":["○","○","×","○","×"]},{"t":"5","l":"a","a":["ア","オ","ク","ウ","エ"]},{"t":"5","l":"1","a":["○","×","○","×","×"]},{"t":"5","l":"1","a":["カ","オ","エ","イ","キ"]},{"t":"5","l":"1","a":["ウ","オ","カ","エ","ク"]},{"t":"5","l":"1","a":["ウ","オ","イ","ア","ク"]},{"t":"C","a":"5.08","u":"cm"},{"t":"5","l":"1","a":["×","○","×","○","○"]},{"t":"5","l":"1","a":["オ","ア","エ","キ","イ"]},{"t":"5","l":"a","a":["イ","エ","ク","キ","カ"]},{"t":"5","l":"1","a":["○","○","×","○","×"]}],"47":[{"t":"5","l":"1","a":["×","○","×","○","○"]},{"t":"F","a":[["=D11-C11"],["=E11*F11*G11"],["=AVERAGE(E5:E18)"],["=SUM(H5:H18)"],["=MAX(E5:E18)"]]},{"t":"5","l":"1","a":["ウ","カ","ア","イ","ク"]},{"t":"5","l":"a","a":["エ","ウ","ク","カ","ア"]},{"t":"5","l":"1","a":["ア","カ","エ","キ","ウ"]},{"t":"5","l":"a","a":["ウ","ク","カ","キ","オ"]},{"t":"5","l":"1","a":["キ","ク","オ","エ","ウ"]},{"t":"5","l":"1","a":["×","○","×","○","×"]},{"t":"5","l":"a","a":["カ","エ","ク","イ","オ"]},{"t":"5","l":"1","a":["ア","オ","キ","ウ","ク"]},{"t":"S","a":"エ"},{"t":"5","l":"1","a":["オ","ウ","ア","カ","キ"]},{"t":"5","l":"1","a":["イ","エ","オ","ウ","カ"]},{"t":"5","l":"1","a":["○","○","×","×","×"]},{"t":"C","a":"64","u":"色"},{"t":"5","l":"1","a":["×","×","○","○","×"]},{"t":"5","l":"a","a":["オ","エ","ク","キ","ウ"]},{"t":"5","l":"1","a":["○","○","○","×","○"]}],"46":[{"t":"5","l":"1","a":["カ","ウ","キ","オ","エ"]},{"t":"F","a":[["=SUM(C5:C11)"],["=MAX(D5:D11)"],["=MIN(E5:E11)"],["=SUM(B8:F8)"],["=IF(G9>100000,\"△\",\"\")"]]},{"t":"5","l":"1","a":["イ","ク","ケ","オ","カ"]},{"t":"5","l":"1","a":["イ","キ","ウ","エ","オ"]},{"t":"5","l":"1","a":["オ","ク","キ","カ","イ"]},{"t":"5","l":"a","a":["イ","ア","カ","キ","エ"]},{"t":"5","l":"1","a":["×","○","○","×","×"]},{"t":"5","l":"1","a":["○","×","○","○","○"]},{"t":"5","l":"a","a":["ク","ア","カ","キ","ウ"]},{"t":"5","l":"1","a":["○","○","×","×","○"]},{"t":"5","l":"1","a":["カ","オ","エ","イ","キ"]},{"t":"5","l":"1","a":["キ","カ","オ","エ","イ"]},{"t":"C","a":"12.7","u":"cm"},{"t":"5","l":"1","a":["○","×","×","○","○"]},{"t":"5","l":"1","a":["ク","ウ","カ","ア","エ"]},{"t":"5","l":"1","a":["×","×","○","○","○"]},{"t":"5","l":"a","a":["キ","ク","オ","イ","ウ"]},{"t":"S","a":"エ"}],"45":[{"t":"5","l":"1","a":["イ","ク","カ","オ","キ"]},{"t":"F","a":[["=SUM(C3:C9)"],["=MAX(C3:C9)"],["=MIN(C3:C9)"],["=RANK(E3,E3:E9,0)"],["=IF(E4>0.7,\"○\",\"\")"]]},{"t":"5","l":"1","a":["ウ","オ","イ","ア","エ"]},{"t":"5","l":"1","a":["オ","イ","ケ","エ","ク"]},{"t":"5","l":"1","a":["e","c","g","f","h"]},{"t":"5","l":"a","a":["ウ","キ","イ","エ","ア"]},{"t":"5","l":"1","a":["×","○","×","×","○"]},{"t":"5","l":"1","a":["キ","ウ","カ","ク","ア"]},{"t":"5","l":"a","a":["オ","ウ","ア","カ","ク"]},{"t":"5","l":"1","a":["カ","キ","ア","イ","オ"]},{"t":"5","l":"1","a":["○","○","×","×","○"]},{"t":"C","a":"300","u":"KB"},{"t":"5","l":"1","a":["オ","ア","ウ","キ","エ"]},{"t":"5","l":"1","a":["○","○","×","×","×"]},{"t":"5","l":"1","a":["エ","オ","イ","ア","キ"]},{"t":"5","l":"1","a":["○","○","×","×","○"]},{"t":"5","l":"a","a":["オ","ア","イ","キ","ウ"]},{"t":"5","l":"a","a":["ア","エ","カ","ウ","オ"]}],"44":[{"t":"5","l":"1","a":["イ","ア","オ","ク","カ"]},{"t":"F","a":[["=MAX(C4:C8)"],["=MIN(E4:E8)"],["=AVERAGE(B5:M5)"],["=N8-N4"],["=AVERAGE(B4:M8)","=AVERAGE(N4:N8)"]]},{"t":"5","l":"1","a":["イ","エ","カ","ク","ウ"]},{"t":"5","l":"1","a":["×","○","×","○","○"]},{"t":"5","l":"1","a":["オ","ケ","コ","カ","イ"]},{"t":"5","l":"1","a":["○","×","×","○","○"]},{"t":"5","l":"1","a":["オ","キ","カ","ア","エ"]},{"t":"5","l":"a","a":["ク","イ","エ","オ","ア"]},{"t":"5","l":"a","a":["オ","キ","イ","ク","カ"]},{"t":"5","l":"1","a":["×","×","○","○","×"]},{"t":"5","l":"1","a":["オ","エ","カ","ア","ク"]},{"t":"5","l":"1","a":["イ","オ","エ","ウ","キ"]},{"t":"C","a":"25.4","u":"cm"},{"t":"5","l":"a","a":["ウ","エ","カ","オ","ア"]},{"t":"5","l":"1","a":["イ","オ","キ","エ","ク"]},{"t":"5","l":"a","a":["キ","エ","カ","ア","イ"]},{"t":"5","l":"a","a":["エ","オ","キ","カ","イ"]},{"t":"S","a":"ウ"}],"43":[{"t":"5","l":"1","a":["○","○","×","○","○"]},{"t":"F","a":[["=D11-C11"],["=E12*F12"],["=AVERAGE(E5:E18)"],["=SUM(G5:G18)"],["=MAX(E5:E18)"]]},{"t":"5","l":"1","a":["ア","イ","エ","オ","キ"]},{"t":"S","a":"ウ"},{"t":"5","l":"a","a":["ウ","キ","カ","エ","オ"]},{"t":"5","l":"1","a":["キ","エ","ウ","ア","カ"]},{"t":"5","l":"1","a":["×","○","×","×","○"]},{"t":"5","l":"a","a":["オ","エ","イ","カ","ウ"]},{"t":"5","l":"a","a":["オ","エ","イ","ア","ウ"]},{"t":"5","l":"1","a":["○","○","×","×","○"]},{"t":"5","l":"1","a":["カ","ア","ウ","オ","ク"]},{"t":"5","l":"1","a":["○","○","×","×","×"]},{"t":"C","a":"256","u":"色"},{"t":"5","l":"1","a":["×","×","○","○","○"]},{"t":"5","l":"a","a":["カ","キ","ク","イ","ア"]},{"t":"5","l":"1","a":["×","○","×","○","○"]},{"t":"5","l":"a","a":["オ","イ","エ","キ","カ"]},{"t":"5","l":"1","a":["×","×","○","○","○"]}],"42":[{"t":"5","l":"1","a":["○","×","×","○","○"]},{"t":"F","a":[["=SUM(B5:B11)"],["=AVERAGE(C5:C11)"],["=MIN(D5:D11)"],["=SUM(B6:F6)"],["=IF(G9>=100000,\"△\",\"\")"]]},{"t":"5","l":"1","a":["イ","ク","ウ","ア","エ"]},{"t":"5","l":"1","a":["オ","カ","ウ","キ","ケ"]},{"t":"5","l":"1","a":["ウ","オ","キ","カ","ク"]},{"t":"5","l":"1","a":["カ","ク","キ","エ","ア"]},{"t":"5","l":"1","a":["e","f","h","d","a"]},{"t":"5","l":"a","a":["ウ","キ","カ","ア","ク"]},{"t":"5","l":"a","a":["オ","カ","ク","ウ","ア"]},{"t":"S","a":"イ"},{"t":"5","l":"1","a":["キ","ウ","イ","ア","オ"]},{"t":"C","a":"360","u":"dpi"},{"t":"5","l":"1","a":["ク","ア","キ","ウ","カ"]},{"t":"5","l":"1","a":["×","○","×","○","×"]},{"t":"5","l":"1","a":["×","○","○","○","×"]},{"t":"5","l":"1","a":["エ","ア","キ","イ","ク"]},{"t":"5","l":"a","a":["ク","キ","カ","イ","ウ"]},{"t":"5","l":"a","a":["エ","カ","ア","イ","オ"]}],"41":[{"t":"5","l":"1","a":["ウ","カ","ア","エ","オ"]},{"t":"F","a":[["=D4","C4*100"],["=SUM(C4:C10)"],["=SUM(D4:D10)"],["=C13","C12*100"],["=COUNTIF(F4:F10,\"○\")"]]},{"t":"5","l":"a","a":["ア","イ","オ","ク","カ"]},{"t":"5","l":"1","a":["ア","イ","ケ","カ","ク"]},{"t":"5","l":"1","a":["カ","ク","ウ","エ","オ"]},{"t":"5","l":"1","a":["×","○","×","○","○"]},{"t":"5","l":"1","a":["イ","カ","ア","キ","エ"]},{"t":"5","l":"1","a":["d","e","a","h","c"]},{"t":"5","l":"a","a":["オ","エ","カ","ウ","ア"]},{"t":"5","l":"1","a":["オ","ウ","カ","キ","ア"]},{"t":"5","l":"1","a":["×","×","×","○","○"]},{"t":"5","l":"a","a":["ク","ア","ウ","キ","オ"]},{"t":"C","a":"2.16","u":"MB"},{"t":"5","l":"1","a":["○","○","○","×","×"]},{"t":"5","l":"1","a":["オ","ア","カ","ウ","キ"]},{"t":"5","l":"1","a":["×","○","○","○","×"]},{"t":"5","l":"1","a":["○","○","×","○","×"]},{"t":"5","l":"1","a":["○","○","×","○","×"]}],"40":[{"t":"5","l":"1","a":["カ","キ","イ","オ","ク"]},{"t":"F","a":[["=SUM(C5:C11)"],["=MAX(E5:E11)"],["=MIN(F5:F11)"],["=IF(G9>100000,\"△\",\"\")"],["=COUNTA(F5:F11)"]]},{"t":"5","l":"1","a":["カ","ウ","エ","ア","ク"]},{"t":"5","l":"1","a":["c","b","e","f","h"]},{"t":"5","l":"1","a":["キ","ク","ケ","オ","エ"]},{"t":"5","l":"1","a":["×","×","○","○","×"]},{"t":"5","l":"1","a":["○","○","×","○","×"]},{"t":"5","l":"a","a":["イ","エ","ク","ウ","キ"]},{"t":"5","l":"a","a":["イ","オ","ク","カ","ウ"]},{"t":"5","l":"1","a":["エ","カ","キ","ア","オ"]},{"t":"5","l":"1","a":["×","○","×","○","×"]},{"t":"5","l":"1","a":["○","×","×","○","×"]},{"t":"C","a":"2000","u":"ドット"},{"t":"5","l":"1","a":["カ","ア","ウ","イ","キ"]},{"t":"5","l":"a","a":["キ","ア","イ","カ","ク"]},{"t":"5","l":"1","a":["○","○","○","×","×"]},{"t":"5","l":"a","a":["エ","ア","ク","イ","カ"]},{"t":"S","a":"イ"}],"39":[{"t":"5","l":"1","a":["イ","ク","エ","カ","コ"]},{"t":"F","a":[["=SUM(C4:C10)"],["=AVERAGE(D4:D10)"],["=D4","C4"],["=RANK(E4,E4:E10,0)"],["=IF(E4>0.7,\"○\",\"\")"]]},{"t":"5","l":"a","a":["エ","ウ","キ","カ","ク"]},{"t":"5","l":"1","a":["×","×","○","○","○"]},{"t":"5","l":"a","a":["ア","オ","イ","キ","エ"]},{"t":"5","l":"a","a":["イ","エ","オ","カ","キ"]},{"t":"5","l":"a","a":["ウ","キ","エ","ク","オ"]},{"t":"5","l":"1","a":["×","○","×","○","×"]},{"t":"5","l":"a","a":["ウ","キ","ク","ア","カ"]},{"t":"5","l":"1","a":["イ","オ","ウ","エ","ア"]},{"t":"5","l":"1","a":["×","○","○","×","×"]},{"t":"5","l":"1","a":["○","×","○","○","×"]},{"t":"C","a":"10.16","u":"cm"},{"t":"5","l":"1","a":["オ","ア","イ","カ","キ"]},{"t":"5","l":"1","a":["イ","ア","オ","エ","ウ"]},{"t":"5","l":"1","a":["○","○","×","×","○"]},{"t":"5","l":"a","a":["イ","ア","エ","キ","ウ"]},{"t":"5","l":"a","a":["ウ","ア","カ","イ","オ"]}],"38":[{"t":"5","l":"1","a":["×","○","○","○","×"]},{"t":"F","a":[["=SUM(B5:B11)"],["=AVERAGE(C5:C11)"],["=MIN(D5:D11)"],["=MAX(E5:E11)"],["=IF(G9>=100000,\"△\",\"\")"]]},{"t":"5","l":"1","a":["カ","ウ","ア","オ","エ"]},{"t":"5","l":"1","a":["キ","エ","カ","ク","ア"]},{"t":"5","l":"1","a":["カ","イ","キ","エ","ク"]},{"t":"5","l":"1","a":["×","○","×","○","○"]},{"t":"5","l":"a","a":["イ","オ","エ","ウ","キ"]},{"t":"5","l":"a","a":["キ","ウ","オ","カ","エ"]},{"t":"5","l":"a","a":["キ","オ","イ","ア","エ"]},{"t":"5","l":"1","a":["ア","ク","カ","キ","エ"]},{"t":"S","a":"イ"},{"t":"5","l":"1","a":["ウ","オ","ア","キ","ク"]},{"t":"5","l":"1","a":["カ","キ","ウ","オ","ク"]},{"t":"5","l":"1","a":["×","○","×","○","○"]},{"t":"5","l":"1","a":["○","○","×","×","○"]},{"t":"C","a":"3.6","u":"MB"},{"t":"5","l":"a","a":["カ","キ","オ","エ","ク"]},{"t":"5","l":"a","a":["イ","エ","ア","ウ","オ"]}],"37":[{"t":"5","l":"1","a":["コ","カ","キ","ク","ウ"]},{"t":"F","a":[["=D11-C11"],["=E12*F12"],["=AVERAGE(E5:E18)"],["=SUM(G5:G18)"],["=MAX(E5:E18)"]]},{"t":"5","l":"1","a":["ク","カ","オ","キ","イ"]},{"t":"5","l":"1","a":["イ","エ","ア","オ","ウ"]},{"t":"5","l":"1","a":["ウ","ア","キ","オ","カ"]},{"t":"5","l":"1","a":["○","×","○","○","×"]},{"t":"5","l":"a","a":["ア","イ","ク","エ","カ"]},{"t":"5","l":"a","a":["キ","イ","ア","オ","ク"]},{"t":"5","l":"a","a":["オ","ウ","ア","カ","ク"]},{"t":"5","l":"1","a":["キ","ア","イ","ウ","オ"]},{"t":"S","a":"イ"},{"t":"5","l":"a","a":["エ","ク","ウ","イ","ア"]},{"t":"5","l":"1","a":["×","○","○","○","×"]},{"t":"C","a":"20.32","u":"cm"},{"t":"5","l":"1","a":["×","○","×","○","×"]},{"t":"5","l":"1","a":["ウ","ク","ア","キ","エ"]},{"t":"5","l":"a","a":["ク","イ","エ","キ","ウ"]},{"t":"5","l":"1","a":["○","×","○","○","○"]}],"36":[{"t":"5","l":"1","a":["ア","カ","エ","ウ","オ"]},{"t":"F","a":[["=(C6+D6+E6)*B6"],["=(E7","C7)*100"],["=AVERAGE(C6:C12)"],["=MAX(D6:D12)"],["=MIN(E6:E12)"]]},{"t":"5","l":"1","a":["エ","オ","ア","キ","イ"]},{"t":"5","l":"1","a":["c","g","f","a","d"]},{"t":"5","l":"1","a":["ウ","ア","エ","オ","ク"]},{"t":"5","l":"a","a":["カ","キ","イ","ア","オ"]},{"t":"5","l":"1","a":["○","×","×","×","○"]},{"t":"5","l":"1","a":["エ","オ","ア","イ","ウ"]},{"t":"5","l":"a","a":["キ","ア","エ","ク","ウ"]},{"t":"5","l":"1","a":["○","○","×","×","○"]},{"t":"5","l":"1","a":["キ","オ","ア","ク","カ"]},{"t":"5","l":"1","a":["ク","イ","キ","オ","カ"]},{"t":"5","l":"1","a":["×","○","×","×","○"]},{"t":"C","a":"25.4","u":"cm"},{"t":"5","l":"1","a":["ク","キ","オ","イ","カ"]},{"t":"5","l":"1","a":["○","×","○","○","×"]},{"t":"S","a":"ウ"},{"t":"5","l":"a","a":["エ","ウ","ア","オ","イ"]}],"35":[{"t":"5","l":"1","a":["コ","カ","キ","ク","ウ"]},{"t":"F","a":[["=D11-C11"],["=E12*F12"],["=AVERAGE(E5:E18)"],["=SUM(G5:G18)"],["=MAX(E5:E18)"]]},{"t":"5","l":"1","a":["ア","イ","オ","カ","ウ"]},{"t":"5","l":"a","a":["ウ","カ","オ","ケ","ア"]},{"t":"5","l":"1","a":["○","×","×","○","○"]},{"t":"5","l":"1","a":["×","×","×","○","○"]},{"t":"5","l":"a","a":["ア","オ","エ","ウ","キ"]},{"t":"5","l":"a","a":["オ","ア","カ","ウ","ク"]},{"t":"5","l":"a","a":["オ","ア","カ","エ","イ"]},{"t":"S","a":"エ"},{"t":"5","l":"1","a":["カ","キ","ア","イ","オ"]},{"t":"5","l":"1","a":["ウ","キ","イ","ク","エ"]},{"t":"C","a":"1.44","u":"MB"},{"t":"5","l":"1","a":["オ","エ","ク","ア","ウ"]},{"t":"5","l":"1","a":["○","×","×","○","○"]},{"t":"5","l":"1","a":["イ","オ","ウ","ク","カ"]},{"t":"5","l":"a","a":["ア","カ","ク","イ","エ"]},{"t":"5","l":"a","a":["オ","エ","ア","イ","ウ"]}]},"p":{"35":6,"36":7,"37":7,"38":6,"39":6,"40":6,"41":7,"42":6,"43":7,"44":7,"45":7,"46":6,"47":7,"48":7,"49":7,"50":6,"51":7},"q":{"35":[1,1,2,2,2,3,3,4,4,4,5,5,5,5,5,6,6,6],"36":[1,1,2,2,2,3,3,4,4,4,4,5,5,5,5,6,6,7],"37":[1,1,2,2,2,3,3,3,4,4,5,5,5,5,6,6,6,6],"38":[1,1,2,2,2,2,3,3,4,4,4,5,5,5,5,6,6,6],"39":[1,1,2,2,2,3,3,4,4,4,4,5,5,5,5,6,6,6],"40":[1,1,2,2,2,3,3,3,4,4,4,4,5,5,5,5,6,6],"41":[1,1,1,2,2,2,3,3,4,4,4,4,5,5,5,5,5,7],"42":[1,1,1,2,2,2,2,3,3,4,4,4,5,5,5,5,5,5],"43":[1,1,2,2,2,3,3,4,4,5,5,5,5,5,6,6,6,6],"44":[1,1,2,2,2,2,2,3,4,4,4,4,5,5,6,6,6,7],"45":[1,1,2,2,2,2,3,4,4,4,4,5,5,5,6,6,6,6],"46":[1,1,2,2,2,3,3,4,4,4,4,5,5,5,5,5,6,6],"47":[1,1,2,2,3,3,3,4,4,4,5,5,5,5,6,6,6,6],"48":[1,1,2,2,2,3,3,3,4,4,4,5,5,6,6,6,6,6],"49":[1,1,2,2,2,3,3,4,4,4,4,4,5,5,5,6,6,7],"50":[1,1,1,2,2,2,3,3,4,4,4,4,5,5,5,5,6,6],"51":[1,1,2,2,3,3,4,4,4,4,4,5,5,5,6,6,6,6]}};
+const KANA='アイウエオカキクケコ'.split(''),LOW='abcdefghij'.split(''),OX=['○','×'];
+const ex=document.getElementById('ex'),pg=document.getElementById('pg'),qs=document.getElementById('qs'),sh=document.getElementById('sh');
+const LS=k=>'pk2-kako-'+k;
+const nums=Object.keys(D.s).map(Number).sort((a,b)=>b-a);
+for(const n of nums){const o=document.createElement('option');o.value=n;o.textContent='第'+n+'回';ex.appendChild(o)}
+let N,S;
+function load(){try{return JSON.parse(localStorage.getItem(LS(N)))||{}}catch(e){return{}}}
+function save(){localStorage.setItem(LS(N),JSON.stringify(S))}
+function hist(){try{return JSON.parse(localStorage.getItem('pk2-kako-hist'))||{}}catch(e){return{}}}
+function z2h(s){return (s||'').replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/　/g,' ').replace(/[“”″]/g,'"').replace(/[、，]/g,',').replace(/[＄]/g,'$')}
+function nf(s){s=z2h(s).toUpperCase().replace(/\s+/g,'').replace(/\$/g,'');if(s&&s[0]!=='=')s='='+s;return s}
+function nnum(s){return parseFloat(z2h(s).replace(/[,\s]/g,''))}
+function choices(q){const a=q.a;if(OX.includes(a[0]))return OX;if(/[a-j]/.test(a[0]))return LOW;return KANA}
+function lab(q,i){return '('+(q.l==='a'?'abcde'[i]:i+1)+')'}
+function render(){
+  N=+ex.value;S=load();localStorage.setItem('pk2-kako-last',N);
+  pg.innerHTML='';
+  for(let i=1;i<=D.p[N];i++){pg.insertAdjacentHTML('beforeend',`<div class="pn" id="p${i}">第${N}回 問題 ${i}/${D.p[N]}ページ</div><img loading="lazy" src="kako/${N}/p${i}.jpg" alt="第${N}回 問題 ${i}ページ">`)}
+  document.getElementById('shT').textContent='第'+N+'回 解答用紙';
+  qs.innerHTML='';
+  D.s[N].forEach((q,k)=>{
+    const pts=q.t==='F'?'各3点':(q.t==='5'?'各1点':'5点');
+    let h=`<div class="q" id="q${k}"><div class="qh">【${k+1}】<span class="pt">${pts}</span><span class="sc"></span><button class="go" data-p="${D.q[N][k]}">問題を見る</button></div>`;
+    if(q.t==='5'){const c=choices(q);q.a.forEach((_,i)=>{h+=`<div class="row" data-k="${k}" data-i="${i}"><span class="lb">${lab(q,i)}</span><span class="ch">${c.map(x=>`<button>${x}</button>`).join('')}</span><div class="mk"></div></div>`})}
+    else if(q.t==='S'){h+=`<div class="row" data-k="${k}" data-i="0"><span class="lb"></span><span class="ch">${KANA.map(x=>`<button>${x}</button>`).join('')}</span><div class="mk"></div></div>`}
+    else if(q.t==='C'){h+=`<div class="row" data-k="${k}" data-i="0"><span class="lb"></span><input inputmode="decimal" placeholder="数値"><span class="u">${q.u}</span><div class="mk"></div></div>`}
+    else{q.a.forEach((_,i)=>{h+=`<div class="row" data-k="${k}" data-i="${i}"><span class="lb">(${'abcde'[i]})</span><input autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="=SUM(A1:A5)"><div class="mk"></div></div>`})}
+    qs.insertAdjacentHTML('beforeend',h+'</div>');
+  });
+  qs.querySelectorAll('.row').forEach(r=>{
+    const id=r.dataset.k+'-'+r.dataset.i,v=(S.a||{})[id];
+    r.querySelectorAll('.ch button').forEach(b=>{if(b.textContent===v)b.classList.add('sel');b.onclick=()=>{if(S.done)return;S.a=S.a||{};const on=b.classList.contains('sel');r.querySelectorAll('.ch button').forEach(x=>x.classList.remove('sel'));if(!on){b.classList.add('sel');S.a[id]=b.textContent}else delete S.a[id];save()}});
+    const inp=r.querySelector('input');if(inp){inp.value=v||'';inp.oninput=()=>{S.a=S.a||{};S.a[id]=inp.value;save()}}
+  });
+  qs.querySelectorAll('.go').forEach(b=>b.onclick=()=>{sh.classList.remove('on');document.getElementById('p'+b.dataset.p).scrollIntoView()});
+  if(S.done)grade(false);else{document.getElementById('res').style.display='none';qs.className='';document.getElementById('only').style.display='none'}
+  showHist();tick();window.scrollTo(0,0);
+}
+function grade(record){
+  S.done=true;S.self=S.self||{};let tot=0;const per=[];
+  qs.querySelectorAll('.row').forEach(r=>{
+    const k=+r.dataset.k,i=+r.dataset.i,q=D.s[N][k],id=k+'-'+i,v=(S.a||{})[id]||'';let ok,ans,w;
+    if(q.t==='5'){ans=q.a[i];ok=v===ans;w=1}
+    else if(q.t==='S'){ans=q.a;ok=v===ans;w=5}
+    else if(q.t==='C'){ans=q.a+' '+q.u;ok=v!==''&&nnum(v)===nnum(q.a);w=5}
+    else{ans=q.a[i].join('　または　');ok=v!==''&&q.a[i].some(x=>nf(x)===nf(v));if(S.self[id])ok=true;w=3}
+    r.classList.add('done');r.classList.toggle('ok',ok);r.classList.toggle('ng',!ok);
+    r.querySelectorAll('.ch button').forEach(b=>b.classList.toggle('ans',!ok&&b.textContent===ans));
+    const mk=r.querySelector('.mk');
+    mk.innerHTML=ok?`○ 正解（${w}点）`:`× 正解は <b>${ans}</b>`+(q.t==='F'&&v?`<button class="self">同じ意味なので正解にする</button>`:'');
+    const sb=mk.querySelector('.self');if(sb)sb.onclick=()=>{S.self[id]=1;save();grade(false)};
+    if(ok)tot+=w;per[k]=(per[k]||[0,0]);per[k][0]+=ok?w:0;per[k][1]+=w;
+  });
+  per.forEach((p,k)=>{const el=document.getElementById('q'+k);el.querySelector('.sc').textContent=p[0]+'/'+p[1]+'点';el.classList.toggle('allok',p[0]===p[1])});
+  S.score=tot;if(S.t0&&!S.t1)S.t1=Date.now();save();
+  const r=document.getElementById('res');r.style.display='block';
+  const ps=tot>=70;
+  r.innerHTML=`第${N}回の得点<div class="big ${ps?'pass':'fail'}">${tot}<small style="font-size:18px"> / 100点</small></div>${ps?'合格ライン（70点）をこえました！':'合格ライン（70点）まであと'+(70-tot)+'点'}`+(S.t0&&S.t1?`<br><span style="font-size:13px;color:#64748b">かかった時間 ${fmt(S.t1-S.t0)}</span>`:'');
+  document.getElementById('only').style.display='';
+  if(record){const H=hist();(H[N]=H[N]||[]).push({s:tot,d:new Date().toLocaleDateString('ja-JP')});localStorage.setItem('pk2-kako-hist',JSON.stringify(H))}
+  showHist();sh.scrollTo(0,0);
+}
+function fmt(ms){const s=Math.round(ms/1000);return Math.floor(s/60)+'分'+String(s%60).padStart(2,'0')+'秒'}
+function showHist(){const H=hist(),h=H[N]||[];const all=nums.filter(n=>H[n]&&H[n].length).map(n=>`第${n}回 ${Math.max(...H[n].map(x=>x.s))}点`);
+  document.getElementById('hist').innerHTML=(h.length?`<b>第${N}回の記録：</b>`+h.slice(-5).map(x=>`${x.d} ${x.s}点`).join('、')+'<br>':'')+(all.length?'<b>各回の最高点：</b>'+all.join('、'):'まだ採点した回はありません。')}
+function tick(){const el=document.getElementById('tm');if(!S||!S.t0){el.textContent='';return}el.textContent='⏱ '+fmt((S.t1||Date.now())-S.t0)}
+setInterval(tick,1000);
+ex.onchange=render;
+document.getElementById('st').onclick=()=>{if(S.a&&Object.keys(S.a).length&&!confirm('第'+N+'回の入力した答えを消して、はじめから解きますか？'))return;S={t0:Date.now()};save();render()};
+document.getElementById('open').onclick=()=>{sh.classList.add('on');if(!S.t0&&!S.done){S.t0=Date.now();save()}};
+document.getElementById('close').onclick=()=>sh.classList.remove('on');
+document.getElementById('mark').onclick=()=>{if(S.done){sh.scrollTo(0,0);return}const n=Object.values(S.a||{}).filter(x=>x).length,m=qs.querySelectorAll('.row').length;if(n<m&&!confirm('まだ答えていない問題があります（'+n+'/'+m+'問に回答）。採点しますか？'))return;grade(true)};
+document.getElementById('only').onclick=e=>{qs.classList.toggle('only');e.target.textContent=qs.classList.contains('only')?'すべて表示':'まちがいだけ表示'};
+document.getElementById('redo').onclick=()=>{if(!confirm('第'+N+'回の答えと採点を消してやり直しますか？（記録は残ります）'))return;S={};save();render();sh.classList.add('on')};
+const last=localStorage.getItem('pk2-kako-last');if(last&&D.s[last])ex.value=last;
+render();
+</script></body></html>
