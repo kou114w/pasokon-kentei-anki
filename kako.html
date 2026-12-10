@@ -24,19 +24,19 @@ button{cursor:pointer}
 #lb.on{display:block}#lb img{width:200%;max-width:none;display:block}
 #lb button{position:fixed;top:10px;right:10px;z-index:2;font-size:18px;padding:8px 14px;box-shadow:0 2px 8px #0005}
 /* 解答用紙 */
-.q{background:#fff;border-radius:12px;padding:8px 10px;margin:10px auto;max-width:860px}
+.q{scroll-margin-top:56px;background:#fff;border-radius:12px;padding:8px 10px;margin:10px auto;max-width:860px}
 .qh{display:flex;align-items:center;gap:8px;font-weight:bold;margin-bottom:6px}
 .qh .pt{font-weight:normal;color:#64748b;font-size:13px}
 .qh .go{margin-left:auto;font-size:13px;padding:3px 8px}
 .qh .sc{font-size:14px}
 .row{display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px dashed #e2e8f0;flex-wrap:wrap}
-.row .lb{width:34px;font-weight:bold;color:#334155}
-.ch{display:flex;flex-wrap:wrap;gap:4px;flex:1}
-.ch button{min-width:36px;padding:5px 0;font-size:16px}
+.row .lb{width:30px;font-size:14px;font-weight:bold;color:#334155}
+.ch{display:grid;grid-template-columns:repeat(var(--n,10),minmax(0,1fr));gap:3px;flex:1;max-width:calc(var(--n,10)*48px)}
+.ch button{min-width:0;padding:7px 0;font-size:16px}
 .ch button.sel{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
 .row input{flex:1;min-width:150px;font:inherit;font-size:16px;padding:6px 8px;border:1px solid #94a3b8;border-radius:8px}
 .row .u{font-size:15px}
-.mk{width:100%;font-size:14px;padding-left:40px;display:none}
+.mk{width:100%;font-size:14px;padding-left:36px;display:none}
 .done .mk{display:block}
 .ok .mk{color:#15803d}.ng .mk{color:#dc2626}
 .ok .lb{color:#15803d}.ng .lb{color:#dc2626}
@@ -84,8 +84,8 @@ function render(){
   D.s[N].forEach((q,k)=>{
     const pts=q.t==='F'?'各3点':(q.t==='5'?'各1点':'5点');
     let h=`<div class="q" id="q${k}"><div class="qh">【${k+1}】<span class="pt">${pts}</span><span class="sc"></span></div><div class="qi"><img loading="lazy" src="kako/${N}/q${k+1}.jpg" width="1000" height="${D.z[N][k]}" alt="第${N}回【${k+1}】の問題"></div>`;
-    if(q.t==='5'){const c=choices(q);q.a.forEach((_,i)=>{h+=`<div class="row" data-k="${k}" data-i="${i}"><span class="lb">${lab(q,i)}</span><span class="ch">${c.map(x=>`<button>${x}</button>`).join('')}</span><div class="mk"></div></div>`})}
-    else if(q.t==='S'){h+=`<div class="row" data-k="${k}" data-i="0"><span class="lb"></span><span class="ch">${KANA.map(x=>`<button>${x}</button>`).join('')}</span><div class="mk"></div></div>`}
+    if(q.t==='5'){const c=choices(q);q.a.forEach((_,i)=>{h+=`<div class="row" data-k="${k}" data-i="${i}"><span class="lb">${lab(q,i)}</span><span class="ch" style="--n:${c.length}">${c.map(x=>`<button>${x}</button>`).join('')}</span><div class="mk"></div></div>`})}
+    else if(q.t==='S'){h+=`<div class="row" data-k="${k}" data-i="0"><span class="lb"></span><span class="ch" style="--n:10">${KANA.map(x=>`<button>${x}</button>`).join('')}</span><div class="mk"></div></div>`}
     else if(q.t==='C'){h+=`<div class="row" data-k="${k}" data-i="0"><span class="lb"></span><input inputmode="decimal" placeholder="数値"><span class="u">${q.u}</span><div class="mk"></div></div>`}
     else{q.a.forEach((_,i)=>{h+=`<div class="row" data-k="${k}" data-i="${i}"><span class="lb">(${'abcde'[i]})</span><input autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="式を入力（= から）"><div class="mk"></div></div>`})}
     qs.insertAdjacentHTML('beforeend',h+'</div>');
