@@ -96,7 +96,7 @@ function render(){
     if(q.t==='5'){const c=choices(q);q.a.forEach((_,i)=>{h+=`<div class="row" data-k="${k}" data-i="${i}"><span class="lb">${lab(q,i)}</span><span class="ch">${c.map(x=>`<button>${x}</button>`).join('')}</span><div class="mk"></div></div>`})}
     else if(q.t==='S'){h+=`<div class="row" data-k="${k}" data-i="0"><span class="lb"></span><span class="ch">${KANA.map(x=>`<button>${x}</button>`).join('')}</span><div class="mk"></div></div>`}
     else if(q.t==='C'){h+=`<div class="row" data-k="${k}" data-i="0"><span class="lb"></span><input inputmode="decimal" placeholder="数値"><span class="u">${q.u}</span><div class="mk"></div></div>`}
-    else{q.a.forEach((_,i)=>{h+=`<div class="row" data-k="${k}" data-i="${i}"><span class="lb">(${'abcde'[i]})</span><input autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="=SUM(A1:A5)"><div class="mk"></div></div>`})}
+    else{q.a.forEach((_,i)=>{h+=`<div class="row" data-k="${k}" data-i="${i}"><span class="lb">(${'abcde'[i]})</span><input autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="式を入力（= から）"><div class="mk"></div></div>`})}
     qs.insertAdjacentHTML('beforeend',h+'</div>');
   });
   qs.querySelectorAll('.row').forEach(r=>{
