@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>分野別モード｜パソコン利用技術検定2級 筆記</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;background:#eef2f7;color:#1e293b;overflow-x:hidden}
+header{position:sticky;top:0;z-index:20;background:#065f46;color:#fff;padding:6px 8px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+header a{color:#fff;text-decoration:none;font-weight:bold}
+.bar{display:flex;gap:6px;align-items:center;flex:1;flex-wrap:wrap}
+#zm button{padding:4px 9px;font-weight:bold}
+select,button{font:inherit;font-size:15px;border-radius:8px;border:1px solid #cbd5e1;padding:6px 10px;background:#fff;color:#1e293b}
+button{cursor:pointer}
+.b1{background:#f59e0b;border-color:#f59e0b;color:#111;font-weight:bold}
+.top{background:#fff;border-radius:12px;padding:10px 12px;margin:8px auto;max-width:860px;line-height:1.6;font-size:14px}
+.top h1{font-size:16px;margin:0 0 2px}
+.tabs{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.tabs button{font-size:14px;padding:5px 9px}
+.tabs button.on{background:#065f46;color:#fff;border-color:#065f46}
+.tabs small{color:#64748b;font-size:11px}.tabs .on small{color:#d1fae5}
+.hist{font-size:13px;color:#475569}
+.qi{overflow-x:auto;margin:0 -4px 6px;-webkit-overflow-scrolling:touch}
+.qi img{display:block;width:var(--zm,100%);max-width:none;height:auto;cursor:zoom-in}
+#lb{position:fixed;inset:0;z-index:50;background:#fff;overflow:auto;display:none}
+#lb.on{display:block}#lb img{width:200%;max-width:none;display:block}
+#lb button{position:fixed;top:10px;right:10px;z-index:2;font-size:18px;padding:8px 14px;box-shadow:0 2px 8px #0005}
+.q{scroll-margin-top:56px;background:#fff;border-radius:12px;padding:8px 10px;margin:10px auto;max-width:860px}
+.qh{display:flex;align-items:center;gap:8px;font-weight:bold;margin-bottom:6px}
+.qh .no{background:#065f46;color:#fff;border-radius:6px;padding:0 7px;font-size:13px}
+.qh .sc{margin-left:auto;font-size:14px}
+.row{display:flex;align-items:center;gap:6px;padding:5px 0;border-top:1px dashed #e2e8f0;flex-wrap:wrap}
+.row .lb{width:30px;font-size:14px;font-weight:bold;color:#334155}
+.ch{display:grid;grid-template-columns:repeat(var(--n,10),minmax(0,1fr));gap:3px;flex:1;max-width:calc(var(--n,10)*48px)}
+.ch button{min-width:0;padding:7px 0;font-size:16px}
+.ch button.sel{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
+.row input{flex:1;min-width:150px;font:inherit;font-size:16px;padding:6px 8px;border:1px solid #94a3b8;border-radius:8px}
+.row .u{font-size:15px}
+.mk{width:100%;font-size:14px;padding-left:36px;display:none}
+.done .mk{display:block}
+.ok .mk{color:#15803d}.ng .mk{color:#dc2626}
+.ok .lb{color:#15803d}.ng .lb{color:#dc2626}
+.ng{background:#fef2f2}
+.q.done .ch button,.q.done input{pointer-events:none}
+.ch button.ans{outline:3px solid #16a34a;outline-offset:-3px}
+.qf{display:flex;justify-content:flex-end;padding-top:6px}
+.q.done .qf .chk{display:none}
+#res{display:none;text-align:center;font-size:16px;line-height:1.8}
+#res .big{font-size:40px;font-weight:bold}
+.pass{color:#15803d}.fail{color:#dc2626}
+.only .q.allok{display:none}
+.foot{max-width:860px;margin:10px auto 40px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+</style></head><body>
+<header><a href="index.html">◀</a>
+<div class="bar"><select id="tp"></select><span id="zm">文字 <button data-z="-1">－</button><button data-z="1">＋</button></span></div></header>
+<main style="padding:0 8px">
+<div class="top" id="top"><h1>分野別モード（筆記）　<span id="tT"></span></h1>
+<div id="tD"></div>
+<div class="tabs" id="tabs"></div>
+17回分の過去問から、この種類の大問だけを集めました。問題の下で答えて、大問ごとに「答え合わせ」、最後に「まとめて採点」で正答率が出ます。答えは自動で保存されます。問題の画像をタップすると大きく表示します。
+<div class="hist" id="hist"></div></div>
+<div class="q" id="res"></div>
+<div id="qs"></div>
+<div class="foot"><button class="b1" id="mark" style="font-size:18px;padding:10px 28px">まとめて採点</button>
+<button id="only" style="display:none">まちがいだけ表示</button><button id="redo">答えを消してやり直す</button></div></main>
+<div id="lb"><button>✕ 閉じる</button><img alt=""></div>
+<script>
+const T=[{"n":"拡張子","d":"拡張子とファイルの種類（アイコンから選ぶ問題も）","q":[[36,3,{"t":"5","l":"1","a":["エ","オ","ア","キ","イ"]},235],[37,4,{"t":"5","l":"1","a":["イ","エ","ア","オ","ウ"]},267],[38,5,{"t":"5","l":"1","a":["カ","イ","キ","エ","ク"]},298],[40,5,{"t":"5","l":"1","a":["キ","ク","ケ","オ","エ"]},339],[41,3,{"t":"5","l":"a","a":["ア","イ","オ","ク","カ"]},312],[42,4,{"t":"5","l":"1","a":["オ","カ","ウ","キ","ケ"]},307],[44,5,{"t":"5","l":"1","a":["オ","ケ","コ","カ","イ"]},338],[45,3,{"t":"5","l":"1","a":["ウ","オ","イ","ア","エ"]},326],[46,4,{"t":"5","l":"1","a":["イ","キ","ウ","エ","オ"]},354],[48,3,{"t":"5","l":"1","a":["キ","ク","ケ","イ","エ"]},325],[49,5,{"t":"5","l":"1","a":["ア","ウ","キ","エ","ク"]},595],[50,5,{"t":"5","l":"1","a":["カ","ク","オ","エ","ウ"]},349],[51,5,{"t":"5","l":"a","a":["ウ","ア","ク","オ","エ"]},346]]},{"n":"ショートカット","d":"ショートカットキー","q":[[35,3,{"t":"5","l":"1","a":["ア","イ","オ","カ","ウ"]},179],[37,3,{"t":"5","l":"1","a":["ク","カ","オ","キ","イ"]},301],[38,4,{"t":"5","l":"1","a":["キ","エ","カ","ク","ア"]},306],[40,3,{"t":"5","l":"1","a":["カ","ウ","エ","ア","ク"]},306],[41,4,{"t":"5","l":"1","a":["ア","イ","ケ","カ","ク"]},338],[42,3,{"t":"5","l":"1","a":["イ","ク","ウ","ア","エ"]},260],[44,3,{"t":"5","l":"1","a":["イ","エ","カ","ク","ウ"]},218],[45,4,{"t":"5","l":"1","a":["オ","イ","ケ","エ","ク"]},268],[46,3,{"t":"5","l":"1","a":["イ","ク","ケ","オ","カ"]},284],[47,5,{"t":"5","l":"1","a":["ア","カ","エ","キ","ウ"]},320],[48,4,{"t":"5","l":"1","a":["ア","イ","キ","カ","ケ"]},350],[49,3,{"t":"5","l":"1","a":["ア","キ","ウ","ケ","カ"]},250],[50,4,{"t":"5","l":"1","a":["エ","ア","ケ","オ","カ"]},345]]},{"n":"PC図","d":"マザーボードの図・コネクタの写真・パソコン背面の図","q":[[35,7,{"t":"5","l":"a","a":["ア","オ","エ","ウ","キ"]},988],[36,6,{"t":"5","l":"a","a":["カ","キ","イ","ア","オ"]},878],[37,7,{"t":"5","l":"a","a":["ア","イ","ク","エ","カ"]},888],[38,7,{"t":"5","l":"a","a":["イ","オ","エ","ウ","キ"]},889],[39,7,{"t":"5","l":"a","a":["ウ","キ","エ","ク","オ"]},902],[40,8,{"t":"5","l":"a","a":["イ","エ","ク","ウ","キ"]},844],[41,8,{"t":"5","l":"1","a":["d","e","a","h","c"]},898],[42,8,{"t":"5","l":"a","a":["ウ","キ","カ","ア","ク"]},867],[43,8,{"t":"5","l":"a","a":["オ","エ","イ","カ","ウ"]},839],[44,8,{"t":"5","l":"a","a":["ク","イ","エ","オ","ア"]},851],[45,6,{"t":"5","l":"a","a":["ウ","キ","イ","エ","ア"]},823],[46,6,{"t":"5","l":"a","a":["イ","ア","カ","キ","エ"]},914],[47,6,{"t":"5","l":"a","a":["ウ","ク","カ","キ","オ"]},824],[48,6,{"t":"5","l":"a","a":["エ","ウ","イ","キ","ア"]},823],[49,6,{"t":"5","l":"a","a":["ア","カ","ク","オ","キ"]},820],[50,8,{"t":"5","l":"a","a":["ク","キ","イ","エ","ア"]},946],[51,6,{"t":"5","l":"a","a":["オ","カ","ウ","エ","ク"]},825],[35,9,{"t":"5","l":"a","a":["オ","ア","カ","エ","イ"]},363],[36,9,{"t":"5","l":"a","a":["キ","ア","エ","ク","ウ"]},362],[37,9,{"t":"5","l":"a","a":["オ","ウ","ア","カ","ク"]},369],[38,9,{"t":"5","l":"a","a":["キ","オ","イ","ア","エ"]},377],[39,9,{"t":"5","l":"a","a":["ウ","キ","ク","ア","カ"]},378],[40,9,{"t":"5","l":"a","a":["イ","オ","ク","カ","ウ"]},379],[41,9,{"t":"5","l":"a","a":["オ","エ","カ","ウ","ア"]},336],[42,9,{"t":"5","l":"a","a":["オ","カ","ク","ウ","ア"]},379],[43,9,{"t":"5","l":"a","a":["オ","エ","イ","ア","ウ"]},369],[44,9,{"t":"5","l":"a","a":["オ","キ","イ","ク","カ"]},551],[45,9,{"t":"5","l":"a","a":["オ","ウ","ア","カ","ク"]},365],[46,9,{"t":"5","l":"a","a":["ク","ア","カ","キ","ウ"]},378],[47,9,{"t":"5","l":"a","a":["カ","エ","ク","イ","オ"]},342],[48,9,{"t":"5","l":"a","a":["ア","オ","ク","ウ","エ"]},341],[49,9,{"t":"5","l":"a","a":["オ","ウ","キ","ク","カ"]},339],[50,9,{"t":"5","l":"a","a":["ク","ア","カ","キ","ウ"]},347],[51,9,{"t":"5","l":"a","a":["オ","ア","キ","イ","ウ"]},350],[36,8,{"t":"5","l":"1","a":["エ","オ","ア","イ","ウ"]},485],[42,7,{"t":"5","l":"1","a":["e","f","h","d","a"]},478]]},{"n":"規格","d":"インタフェースの規格（USB・HDMI・SATA など）の用語と○×、USBの接続図","q":[[35,11,{"t":"5","l":"1","a":["カ","キ","ア","イ","オ"]},314],[36,11,{"t":"5","l":"1","a":["キ","オ","ア","ク","カ"]},316],[37,10,{"t":"5","l":"1","a":["キ","ア","イ","ウ","オ"]},332],[38,10,{"t":"5","l":"1","a":["ア","ク","カ","キ","エ"]},298],[39,10,{"t":"5","l":"1","a":["イ","オ","ウ","エ","ア"]},300],[40,10,{"t":"5","l":"1","a":["エ","カ","キ","ア","オ"]},340],[41,10,{"t":"5","l":"1","a":["オ","ウ","カ","キ","ア"]},369],[42,11,{"t":"5","l":"1","a":["キ","ウ","イ","ア","オ"]},389],[43,11,{"t":"5","l":"1","a":["カ","ア","ウ","オ","ク"]},362],[44,11,{"t":"5","l":"1","a":["オ","エ","カ","ア","ク"]},338],[45,10,{"t":"5","l":"1","a":["カ","キ","ア","イ","オ"]},508],[46,11,{"t":"5","l":"1","a":["カ","オ","エ","イ","キ"]},382],[47,10,{"t":"5","l":"1","a":["ア","オ","キ","ウ","ク"]},315],[48,11,{"t":"5","l":"1","a":["カ","オ","エ","イ","キ"]},348],[49,11,{"t":"5","l":"1","a":["エ","ク","キ","オ","ウ"]},411],[50,10,{"t":"5","l":"1","a":["カ","キ","エ","イ","オ"]},350],[51,11,{"t":"5","l":"1","a":["エ","オ","カ","イ","キ"]},355],[36,10,{"t":"5","l":"1","a":["○","○","×","×","○"]},177],[39,11,{"t":"5","l":"1","a":["×","○","○","×","×"]},211],[40,11,{"t":"5","l":"1","a":["×","○","×","○","×"]},218],[41,11,{"t":"5","l":"1","a":["×","×","×","○","○"]},187],[43,10,{"t":"5","l":"1","a":["○","○","×","×","○"]},186],[44,10,{"t":"5","l":"1","a":["×","×","○","○","×"]},193],[45,11,{"t":"5","l":"1","a":["○","○","×","×","○"]},206],[46,10,{"t":"5","l":"1","a":["○","○","×","×","○"]},196],[48,10,{"t":"5","l":"1","a":["○","×","○","×","×"]},239],[49,10,{"t":"5","l":"1","a":["×","○","×","○","○"]},225],[50,11,{"t":"5","l":"1","a":["×","○","×","×","○"]},195],[51,10,{"t":"5","l":"1","a":["○","×","○","○","×"]},197],[35,10,{"t":"S","a":"エ"},566],[37,11,{"t":"S","a":"イ"},477],[42,10,{"t":"S","a":"イ"},502]]},{"n":"伝達方式","d":"伝送方式（シリアル／パラレル）の組み合わせ","q":[[38,11,{"t":"S","a":"イ"},484],[47,11,{"t":"S","a":"エ"},281]]},{"n":"画像・色と拡張子","d":"画像形式（GIF・BMP・PNG・JPEG）と色（彩度・明度・RGB）","q":[[45,13,{"t":"5","l":"1","a":["オ","ア","ウ","キ","エ"]},350],[48,12,{"t":"5","l":"1","a":["ウ","オ","カ","エ","ク"]},336],[49,13,{"t":"5","l":"1","a":["ア","オ","ウ","エ","キ"]},342],[36,13,{"t":"5","l":"1","a":["×","○","×","×","○"]},173],[37,13,{"t":"5","l":"1","a":["×","○","○","○","×"]},180],[39,12,{"t":"5","l":"1","a":["○","×","○","○","×"]},179],[46,14,{"t":"5","l":"1","a":["○","×","×","○","○"]},197],[51,13,{"t":"5","l":"1","a":["×","×","○","○","×"]},207],[47,15,{"t":"C","a":"64","u":"色"},124]]},{"n":"GUI部品","d":"ラジオボタン・テキストボックス・チェックボックスなどのGUI部品","q":[[40,14,{"t":"5","l":"1","a":["カ","ア","ウ","イ","キ"]},351],[42,13,{"t":"5","l":"1","a":["ク","ア","キ","ウ","カ"]},345],[49,14,{"t":"5","l":"1","a":["キ","ア","ウ","イ","カ"]},321],[47,16,{"t":"5","l":"1","a":["×","×","○","○","×"]},198],[38,15,{"t":"5","l":"1","a":["○","○","×","×","○"]},284]]},{"n":"電流容量","d":"パソコンの配置図と電流容量の○×","q":[[41,18,{"t":"5","l":"1","a":["○","○","×","○","×"]},1295],[48,18,{"t":"5","l":"1","a":["○","○","×","○","×"]},1110],[51,18,{"t":"5","l":"1","a":["×","○","○","○","×"]},1168]]},{"n":"ウイルス感染","d":"ウイルスに感染したときのシステム管理者の対応（順番の組み合わせ）","q":[[36,17,{"t":"S","a":"ウ"},1044],[40,18,{"t":"S","a":"イ"},905],[44,18,{"t":"S","a":"ウ"},1123],[46,18,{"t":"S","a":"エ"},847]]}];
+const KANA='アイウエオカキクケコ'.split(''),LOW='abcdefghij'.split(''),OX=['○','×'];
+const tp=document.getElementById('tp'),qs=document.getElementById('qs'),tabs=document.getElementById('tabs');
+T.forEach((t,i)=>{const o=document.createElement('option');o.value=i;o.textContent=t.n+'（'+t.q.length+'問）';tp.appendChild(o);
+  const b=document.createElement('button');b.innerHTML=t.n+' <small>'+t.q.length+'</small>';b.onclick=()=>{tp.value=i;render()};tabs.appendChild(b)});
+let I,S;
+const LS=()=>'pk2-bunya-'+T[I].n;
+function load(){try{return JSON.parse(localStorage.getItem(LS()))||{}}catch(e){return{}}}
+function save(){localStorage.setItem(LS(),JSON.stringify(S))}
+function hist(){try{return JSON.parse(localStorage.getItem('pk2-bunya-hist'))||{}}catch(e){return{}}}
+function z2h(s){return (s||'').replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/　/g,' ')}
+function nnum(s){return parseFloat(z2h(s).replace(/[,\s]/g,''))}
+function choices(q){const a=q.a;if(OX.includes(a[0]))return OX;if(/[a-j]/.test(a[0]))return LOW;return KANA}
+function lab(q,i){return '('+(q.l==='a'?'abcde'[i]:i+1)+')'}
+function render(){
+  I=+tp.value;S=load();S.d=S.d||{};localStorage.setItem('pk2-bunya-last',I);
+  const t=T[I];document.getElementById('tT').textContent=t.n;document.getElementById('tD').textContent=t.d+'（'+t.q.length+'問）';
+  tabs.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j===I));
+  qs.innerHTML='';
+  t.q.forEach(([n,k,q,h],j)=>{
+    let s=`<div class="q" id="q${j}" data-j="${j}"><div class="qh"><span class="no">${j+1}</span>第${n}回【${k}】<span class="sc"></span></div><div class="qi"><img loading="lazy" src="kako/${n}/q${k}.jpg" width="1000" height="${h}" alt="第${n}回【${k}】の問題"></div>`;
+    if(q.t==='5'){const c=choices(q);q.a.forEach((_,i)=>{s+=`<div class="row" data-i="${i}"><span class="lb">${lab(q,i)}</span><span class="ch" style="--n:${c.length}">${c.map(x=>`<button>${x}</button>`).join('')}</span><div class="mk"></div></div>`})}
+    else if(q.t==='S'){s+=`<div class="row" data-i="0"><span class="lb"></span><span class="ch" style="--n:10">${KANA.map(x=>`<button>${x}</button>`).join('')}</span><div class="mk"></div></div>`}
+    else if(q.t==='C'){s+=`<div class="row" data-i="0"><span class="lb"></span><input inputmode="decimal" placeholder="数値"><span class="u">${q.u}</span><div class="mk"></div></div>`}
+    qs.insertAdjacentHTML('beforeend',s+`<div class="qf"><button class="chk">答え合わせ</button></div></div>`);
+  });
+  qs.querySelectorAll('.q').forEach(el=>{
+    const j=+el.dataset.j;
+    el.querySelectorAll('.row').forEach(r=>{
+      const id=j+'-'+r.dataset.i,v=(S.a||{})[id];
+      r.querySelectorAll('.ch button').forEach(b=>{if(b.textContent===v)b.classList.add('sel');b.onclick=()=>{if(S.d[j])return;S.a=S.a||{};const on=b.classList.contains('sel');r.querySelectorAll('.ch button').forEach(x=>x.classList.remove('sel'));if(!on){b.classList.add('sel');S.a[id]=b.textContent}else delete S.a[id];save()}});
+      const inp=r.querySelector('input');if(inp){inp.value=v||'';inp.oninput=()=>{S.a=S.a||{};S.a[id]=inp.value;save()}}
+    });
+    el.querySelector('.chk').onclick=()=>{S.d[j]=1;save();check(j);summary(false)};
+    if(S.d[j])check(j);
+  });
+  qs.querySelectorAll('.qi img').forEach(im=>im.onclick=()=>{lb.querySelector('img').src=im.src;lb.classList.add('on');lb.scrollTo(0,0)});
+  qs.className='';document.getElementById('only').style.display='none';document.getElementById('only').textContent='まちがいだけ表示';
+  if(S.all)summary(false);else document.getElementById('res').style.display='none';
+  showHist();window.scrollTo(0,0);
+}
+function check(j){
+  const el=document.getElementById('q'+j),q=T[I].q[j][2];let ok1=0,m=0;
+  el.classList.add('done');
+  el.querySelectorAll('.row').forEach(r=>{
+    const i=+r.dataset.i,v=(S.a||{})[j+'-'+i]||'';let ok,ans;
+    if(q.t==='5'){ans=q.a[i];ok=v===ans}
+    else if(q.t==='S'){ans=q.a;ok=v===ans}
+    else{ans=q.a+' '+q.u;ok=v!==''&&nnum(v)===nnum(q.a)}
+    r.classList.add('done');r.classList.toggle('ok',ok);r.classList.toggle('ng',!ok);
+    r.querySelectorAll('.ch button').forEach(b=>b.classList.toggle('ans',!ok&&b.textContent===ans));
+    r.querySelector('.mk').innerHTML=ok?'○ 正解':`× 正解は <b>${ans}</b>`;
+    m++;if(ok)ok1++;
+  });
+  el.querySelector('.sc').textContent=ok1+'/'+m;el.classList.toggle('allok',ok1===m);
+  return [ok1,m];
+}
+function summary(record){
+  let ok=0,m=0;T[I].q.forEach((_,j)=>{if(S.d[j]){const r=check(j);ok+=r[0];m+=r[1]}});
+  if(!m){document.getElementById('res').style.display='none';return}
+  const tot=T[I].q.reduce((s,x)=>s+(x[2].t==='5'?5:1),0),p=Math.round(ok*100/m);
+  const r=document.getElementById('res');r.style.display='block';
+  r.innerHTML=`${T[I].n}の正答率<div class="big ${p>=70?'pass':'fail'}">${p}<small style="font-size:18px">%</small></div>${ok} / ${m}問 正解`+(m<tot?`（答え合わせ済みの分だけ。全部で${tot}問）`:'');
+  document.getElementById('only').style.display='';
+  if(record){S.all=1;save();const H=hist();(H[T[I].n]=H[T[I].n]||[]).push({p,d:new Date().toLocaleDateString('ja-JP')});localStorage.setItem('pk2-bunya-hist',JSON.stringify(H));showHist()}
+}
+function showHist(){const H=hist(),h=H[T[I].n]||[];const all=T.filter(t=>H[t.n]&&H[t.n].length).map(t=>`${t.n} ${Math.max(...H[t.n].map(x=>x.p))}%`);
+  document.getElementById('hist').innerHTML=(h.length?`<b>${T[I].n}の記録：</b>`+h.slice(-5).map(x=>`${x.d} ${x.p}%`).join('、')+'<br>':'')+(all.length?'<b>分野ごとの最高：</b>'+all.join('、'):'')}
+tp.onchange=render;
+const lb=document.getElementById('lb');lb.querySelector('button').onclick=()=>lb.classList.remove('on');
+let Z=+localStorage.getItem('pk2-kako-zoom')||100;const setZ=()=>{document.body.style.setProperty('--zm',Z+'%');localStorage.setItem('pk2-kako-zoom',Z)};setZ();
+document.querySelectorAll('#zm button').forEach(b=>b.onclick=()=>{const f=scrollY/(document.documentElement.scrollHeight||1);Z=Math.min(250,Math.max(100,Z+25*b.dataset.z));setZ();window.scrollTo(0,f*document.documentElement.scrollHeight)});
+document.getElementById('mark').onclick=()=>{const n=Object.values(S.a||{}).filter(x=>x).length,m=qs.querySelectorAll('.row').length;if(n<m&&!confirm('まだ答えていない問題があります（'+n+'/'+m+'問に回答）。採点しますか？'))return;T[I].q.forEach((_,j)=>S.d[j]=1);save();summary(true);document.getElementById('top').scrollIntoView()};
+document.getElementById('only').onclick=e=>{qs.classList.toggle('only');e.target.textContent=qs.classList.contains('only')?'すべて表示':'まちがいだけ表示'};
+document.getElementById('redo').onclick=()=>{if(!confirm(T[I].n+'の答えと採点を消してやり直しますか？（記録は残ります）'))return;S={};save();render()};
+const last=localStorage.getItem('pk2-bunya-last');if(last!==null&&T[last])tp.value=last;
+render();
+</script></body></html>
